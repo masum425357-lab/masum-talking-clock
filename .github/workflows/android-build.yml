@@ -1,15 +1,9 @@
-name: Build and Publish Android APK
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
-
-permissions:
-  contents: write
+    branches: [ main, master ]
 
 jobs:
   build:
@@ -18,36 +12,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+        uses: gradle/actions/setup-gradle@v3
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug --no-daemon
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk masum-talking-clock.apk
-
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: masum-talking-clock-apk
-          path: masum-talking-clock.apk
-          if-no-files-found: error
-
-      - name: Publish GitHub Release
-        if: success()
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Masum Talking Clock v1.0.${{ github.run_number }}
-          files: masum-talking-clock.apk
-          generate_release_notes: true
-          make_latest: true
+          path: app/build/outputs/apk/debug/*.apk

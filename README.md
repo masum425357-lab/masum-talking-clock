@@ -1,30 +1,17 @@
-# Masum Talking Clock
+# Masum Talking Clock — Android (Kotlin)
 
-**মাসুম বাংলা ঘড়ি বলে** — a Bengali-speaking clock app for Android.
+মাসুম বাংলা ঘড়ি বলে। প্রতি ১৫ মিনিটে বাংলায় সময় বলে।
 
-The clock announces the time every 15 minutes (00, 15, 30, 45) using a female Bengali voice.
+## Open in Android Studio
 
-## Features
+1. Android Studio খুলুন।
+2. **Open** চাপুন এবং এই ফোল্ডারটি নির্বাচন করুন।
+3. Gradle sync শেষ হওয়া পর্যন্ত অপেক্ষা করুন।
+4. **Build > Build Bundle(s) / APK(s) > Build APK(s)** চাপুন।
+5. APK পাবেন `app/build/outputs/apk/debug/` ফোল্ডারে।
 
-- Opens directly into the clock screen
-- Announces the current time when opened
-- Announces again at the next quarter-hour and then every 15 minutes
-- Uses the phone's Bengali TTS by default
-- Master on/off switch
-- Restores the alarm after reboot
+## Notes
 
-## Build APK
-
-1. Open this repository in Android Studio.
-2. Let Gradle sync.
-3. Run the `app` configuration on a device or emulator.
-
-Or push a commit to `main`: GitHub Actions automatically builds the APK and publishes it under **Releases**.
-
-## Download
-
-After a successful build, download the APK from the **Releases** section of this repository.
-
-## License
-
-MIT
+- `minSdk` 26, `targetSdk` 35
+- বাংলা TTS না থাকলে ডিভাইসের ডিফল্ট ভাষায় বলার চেষ্টা করবে
+- বাংলা ভয়েস পেতে ফোনের Settings > Text-to-Speech-এ Bengali voice ইনস্টল করুন

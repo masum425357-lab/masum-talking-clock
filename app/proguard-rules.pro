@@ -1,1 +1,1 @@
-# Default ProGuard rules. No custom rules are required.
+# No custom rules needed.
