@@ -1,0 +1,36 @@
+name: Publish Handbuilt APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'handbuilt/MasumTalkingClock.apk.b64'
+      - '.github/workflows/publish-handbuilt.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode handbuilt APK
+        run: base64 -d handbuilt/MasumTalkingClock.apk.b64 > MasumTalkingClock.apk
+
+      - name: Verify APK
+        run: |
+          test -s MasumTalkingClock.apk
+          file MasumTalkingClock.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: handbuilt-v1.0.${{ github.run_number }}
+          name: Masum Talking Clock (Handbuilt) v1.0.${{ github.run_number }}
+          files: MasumTalkingClock.apk
+          generate_release_notes: true
+          make_latest: true
