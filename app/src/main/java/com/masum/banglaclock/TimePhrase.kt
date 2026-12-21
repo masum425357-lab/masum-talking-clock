@@ -30,10 +30,10 @@ object TimePhrase {
         val minute = moment.minute
 
         return if (minute == 0) {
-            "এখন $period $hourটা বাজে"
+            "এখন $period ${hour}টা বাজে"
         } else {
             val minuteText = minuteWords[minute] ?: "$minute মিনিট"
-            "এখন $period $hourটা $minuteText"
+            "এখন $period ${hour}টা $minuteText"
         }
     }
 
