@@ -13,6 +13,7 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "1.1"
+        buildConfigField("String", "API_BASE_URL", "\"\"")
     }
 
     buildTypes {
