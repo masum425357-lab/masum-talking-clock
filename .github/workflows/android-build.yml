@@ -27,9 +27,11 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
+        continue-on-error: true
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -o pipefail
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tee sdk-install.log
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,7 +39,9 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -60,11 +64,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          LOG="$(gh run view ${{ github.run_id }} --log-failed 2>&1 | tail -c 50000 || true)"
+          {
+            echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            tail -c 50000 build.log 2>/dev/null || true
+            echo
+            tail -c 50000 sdk-install.log 2>/dev/null || true
+            echo '```'
+          } > failure.md
           gh issue create \
             --title "Android build failed (#${{ github.run_number }})" \
-            --body "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-          \`\`\`
-          $LOG
-          \`\`\`"
+            --body-file failure.md
