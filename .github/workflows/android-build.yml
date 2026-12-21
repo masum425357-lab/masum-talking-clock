@@ -15,35 +15,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Set up Java 17
+        id: java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        continue-on-error: true
+      - name: Verify Android SDK
+        id: sdk
         run: |
-          set -o pipefail
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tee sdk-install.log
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
 
       - name: Set up Gradle
+        id: gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build debug APK
+        id: build
         run: |
           set -o pipefail
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Upload APK
+        id: upload
         uses: actions/upload-artifact@v4
         with:
           name: masum-talking-clock-apk
@@ -51,6 +54,7 @@ jobs:
           if-no-files-found: error
 
       - name: Create GitHub Release
+        id: release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
@@ -60,6 +64,7 @@ jobs:
           files: app/build/outputs/apk/debug/*.apk
 
       - name: Report build failure
+        id: report
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -67,10 +72,17 @@ jobs:
           {
             echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo
+            echo "Step outcomes:"
+            echo "checkout=${{ steps.checkout.outcome }}"
+            echo "java=${{ steps.java.outcome }}"
+            echo "sdk=${{ steps.sdk.outcome }}"
+            echo "gradle=${{ steps.gradle.outcome }}"
+            echo "build=${{ steps.build.outcome }}"
+            echo "upload=${{ steps.upload.outcome }}"
+            echo "release=${{ steps.release.outcome }}"
+            echo
             echo '```'
             tail -c 50000 build.log 2>/dev/null || true
-            echo
-            tail -c 50000 sdk-install.log 2>/dev/null || true
             echo '```'
           } > failure.md
           gh issue create \
